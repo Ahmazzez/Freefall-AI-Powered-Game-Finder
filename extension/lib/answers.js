@@ -38,6 +38,8 @@ export function checkAnswers(file) {
 export async function fetchAnswers({ fetchImpl = fetch } = {}) {
   try {
     const res = await fetchImpl(ANSWERS_URL, { credentials: 'omit', signal: AbortSignal.timeout(15_000) });
-    return res.ok ? checkAnswers(await res.json()) : null;
+    if (!res.ok) return null;
+    const file = await res.json();
+    return { answers: checkAnswers(file), updated: Date.parse(file.updated) || null };
   } catch { return null; }
 }

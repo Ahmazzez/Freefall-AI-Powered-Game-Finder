@@ -1,5 +1,5 @@
 // Invented offers with the right answers, written to copy the ways real listings hide a
-// catch. Used to measure the rules (npm test) and the AI (npm run accuracy).
+// catch. Used to measure the rules (npm test) and the AI (accuracy.js).
 const o = (title, type, text, kind, temporary, needs = []) => ({ title, type, text, answer: { kind, temporary, needs } });
 export const TEST_OFFERS = [
   o('Lantern Bay', 'Game', 'A slow fishing adventure. Free to keep on the Epic Games Store until January 3. Sign in to your Epic account and click Get.', 'game', false),

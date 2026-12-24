@@ -2,7 +2,7 @@
 import { fetchFree } from './lib/free.js';
 import { fetchSales } from './lib/sales.js';
 import { arrange, gameKey, remember } from './lib/filter.js';
-import { fetchAnswers } from './lib/answers.js';
+import { fetchAnswers, offerCode } from './lib/answers.js';
 import { cleanSettings, STORES, storeName } from './lib/stores.js';
 
 const HOUR = 3_600_000;
@@ -19,6 +19,7 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
   return el;
 }
+const ago = (t) => { const h_ = Math.round((Date.now() - t) / HOUR); return h_ < 1 ? 'less than an hour ago' : h_ < 48 ? `${h_} hour${h_ === 1 ? '' : 's'} ago` : `${Math.round(h_ / 24)} days ago`; };
 const usd = (n) => `$${n.toFixed(2)}`;
 
 function until(o) {
@@ -121,10 +122,12 @@ function draw() {
     return;
   }
   const { games, addons, next } = arrange(state.free.offers, state.settings, state.ai);
+  const read = games.filter((g) => state.ai[offerCode(g)]).length;
   const openAddons = list.querySelector('details')?.open;
   const parts = [
     h('section', {}, h('h2', {}, games.length ? `${games.length} free game${games.length === 1 ? '' : 's'} right now` : 'No free games right now'),
       !games.length && h('p', { class: 'sub' }, 'Freefall checks every four hours and puts a number on its icon when one appears.'),
+      read > 0 && h('p', { class: 'sub' }, `AI read the fine print on ${read === games.length ? 'all of them' : `${read} of them`}.`),
       state.free.problems?.length > 0 && h('p', { class: 'sub' }, `${state.free.problems.join(' and ')} didn't answer, so some may be missing.`),
       h('ul', { class: 'offers' }, games.map(offerCard)),
       next.map((o) => h('p', { class: 'sub' }, `Next on ${o.stores.map(storeName).join(', ')}: ${/^mystery game/i.test(o.title) ? 'a mystery game' : o.title}, ${new Date(o.startsAt).toLocaleString('en-CA', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}`))),
@@ -163,8 +166,8 @@ async function loadFree(force) {
     try {
       const [found, ai] = await Promise.all([fetchFree(), fetchAnswers()]);
       state.free = { at: Date.now(), ...found };
-      if (ai) state.ai = ai;
-      await store.set({ free: state.free, ai: state.ai });
+      if (ai) { state.ai = ai.answers; state.aiUpdated = ai.updated; }
+      await store.set({ free: state.free, ai: state.ai, aiUpdated: state.aiUpdated ?? null });
     } catch (err) {
       if (free) state.free = { ...free, problems: ['The free game lists'] }; else state.problem = err.message;
     }
@@ -198,13 +201,15 @@ $('settings-button').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-expanded', String(open));
 });
 
-const saved = await store.get(['settings', 'ai', 'seenGames']);
+const saved = await store.get(['settings', 'ai', 'aiUpdated', 'seenGames']);
 state.settings = cleanSettings(saved.settings);
 state.ai = saved.ai ?? {};
+state.aiUpdated = saved.aiUpdated;
 state.seen = saved.seenGames; // unset on the first visit, when nothing should be marked as new
 drawSettings();
 draw();
 await Promise.all([loadFree(), loadSales()]);
+drawSettings();
 if (state.free) {
   // These games are now on screen, so they no longer count as new. The background script
   // sees this change and updates the number on the icon.

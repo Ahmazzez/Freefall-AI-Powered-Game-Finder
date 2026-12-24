@@ -1,0 +1,50 @@
+name: compare models
+# Tests several small models on the labelled offers, so the choice is measured, not guessed.
+on:
+  push:
+    branches: [main]
+    paths: ['ai/reader.js', 'ai/accuracy.js', 'ai/labelled-offers.js', 'extension/lib/fineprint.js', '.github/workflows/accuracy.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: compare-models
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ['qwen3.5:2b-q4_K_M', 'qwen3.5:4b-q4_K_M', 'gemma4:e2b']
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/local-ai
+        with:
+          model: ${{ matrix.model }}
+      - env:
+          AI_MODEL: ${{ matrix.model }}
+        run: node ai/accuracy.js "result-${{ strategy.job-index }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ strategy.job-index }}
+          path: result-*.json
+  publish:
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: |
+          cd out
+          git init -q -b accuracy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Latest model comparison"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" accuracy

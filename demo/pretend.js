@@ -40,7 +40,7 @@
     if (u.hostname.includes('githubusercontent')) {
       const [{ offerCode }, { parseGamerPower }] = await Promise.all([import('../extension/lib/answers.js'), import('../extension/lib/free.js')]);
       const genres = { 'Lantern Bay': 'adventure', 'Copper Rails': 'puzzle', 'Quiet Forest': 'cozy', 'Pebble Knight': 'platformer' };
-      return reply({ answers: Object.fromEntries(parseGamerPower(offers).filter((o) => genres[o.title])
+      return reply({ updated: new Date(Date.now() - 2 * 3_600_000).toISOString(), answers: Object.fromEntries(parseGamerPower(offers).filter((o) => genres[o.title])
         .map((o) => [offerCode(o), { kind: 'game', temporary: false, needs: [], genre: genres[o.title] }])) });
     }
     const q = u.searchParams, wanted = q.get('storeID').split(',');

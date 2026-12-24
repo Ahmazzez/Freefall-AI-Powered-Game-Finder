@@ -53,23 +53,16 @@ rules were written for this project, so treat this as a starting point.
 | Rules only | 18 of 24 |
 | Rules and AI | not measured yet |
 
-### Running your own
+### No keys, no bills
 
-1. Fork the repo and change `ANSWERS_URL` in `extension/lib/answers.js`, and the matching line in
-   `extension/manifest.json`, to your fork.
-2. Get a free key from [Google AI Studio](https://aistudio.google.com/apikey), with no billing
-   account. Add it as a secret called `GEMINI_API_KEY`, under **Settings**, **Secrets and
-   variables**, **Actions**.
-3. Open **Actions**, **read offers**, **Run workflow**. This also runs the accuracy test.
+The AI is a small open model that runs on GitHub's own free machines, inside the scheduled job in
+`.github/workflows/read-offers.yml`. There is no key, no account and nothing to pay. People who
+install Freefall set up nothing.
 
-The job uses Gemini 3.5 Flash-Lite, which is free within daily limits. It sends one request every
-6.5 seconds and at most 150 per run. If it reaches a limit, it keeps what it has and reads the
-rest next time. Google may use free-tier requests to improve its products. Only public listings
-are sent, never anything about the people using Freefall. To use Claude instead, add an
-`ANTHROPIC_API_KEY` secret and leave out the Gemini one.
-
-GitHub pauses scheduled jobs in public repos after 60 days
-without activity, and one click on the Actions page turns them back on.
+To run your own copy, fork the repo, change `ANSWERS_URL` in `extension/lib/answers.js` and the
+matching line in `extension/manifest.json`, and turn on Actions for the fork. GitHub pauses
+scheduled jobs in public repos after 60 days without activity, and one click on the Actions page
+turns them back on.
 
 ## Where the data comes from
 

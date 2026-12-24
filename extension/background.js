@@ -25,8 +25,8 @@ async function updateBadge() {
 
 async function check() {
   try {
-    const [free, ai] = await Promise.all([fetchFree(), fetchAnswers()]);
-    await store.set({ free: { at: Date.now(), ...free }, ...(ai && { ai }) });
+    const [free, found] = await Promise.all([fetchFree(), fetchAnswers()]);
+    await store.set({ free: { at: Date.now(), ...free }, ...(found && { ai: found.answers, aiUpdated: found.updated }) });
   } catch (err) { console.warn(err.message); return; }
   const { games, next, settings, toldGames } = await current();
 

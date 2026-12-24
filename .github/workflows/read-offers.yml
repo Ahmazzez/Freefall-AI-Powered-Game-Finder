@@ -6,25 +6,18 @@ on:
     - cron: '7 15 * * *' # and in summer
   push:
     branches: [main]
-    paths: ['ai/**', 'extension/lib/**', '.github/workflows/read-offers.yml']
+    paths: ['ai/reader.js', 'ai/update.js', 'extension/lib/**', '.github/workflows/read-offers.yml', '.github/actions/**']
   workflow_dispatch:
-    inputs:
-      accuracy:
-        description: Also run the accuracy test
-        type: boolean
-        default: true
 permissions:
   contents: write # to publish the answers branch
 concurrency:
   group: read-offers
+env:
+  MODEL: qwen3.5:4b-q4_K_M
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # the first run reads about 100 offers at the free tier's pace
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      AI_MODEL: ${{ vars.AI_MODEL }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,14 +26,20 @@ jobs:
       - name: Get the last answers
         run: |
           mkdir out
-          if git fetch --depth=1 origin answers; then
-            for f in answers.json accuracy.json; do git show "FETCH_HEAD:$f" > "out/$f" || rm -f "out/$f"; done
-          fi
-      - name: Read new offers
+          if git fetch --depth=1 origin answers; then git show FETCH_HEAD:answers.json > out/answers.json || rm -f out/answers.json; fi
+      - name: Look for new offers
+        id: look
         run: node ai/update.js out/answers.json out/answers.json
-      - name: Accuracy test
-        if: ${{ inputs.accuracy }}
-        run: node ai/accuracy.js out/accuracy.json
+      - name: Start the AI
+        if: ${{ steps.look.outputs.waiting > 0 }}
+        uses: ./.github/actions/local-ai
+        with:
+          model: ${{ env.MODEL }}
+      - name: Read new offers
+        if: ${{ steps.look.outputs.waiting > 0 }}
+        env:
+          AI_MODEL: ${{ env.MODEL }}
+        run: node ai/update.js out/answers.json out/answers.json
       - name: Publish
         run: |
           # The branch holds only the latest answers: one commit, replaced each time.
@@ -49,5 +48,5 @@ jobs:
           git init -q -b answers
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add . && git commit -qm "Latest answers"
+          git add answers.json && git commit -qm "Latest answers"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" answers
