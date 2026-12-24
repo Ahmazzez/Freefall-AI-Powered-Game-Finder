@@ -1,5 +1,6 @@
 // Decides what the popup shows, from saved offers and settings.
 import { catchLine, combine } from './fineprint.js';
+import { offerCode } from './answers.js';
 import { titleKey } from './free.js';
 
 /** Names a game the same way whichever feed it came from, so it only counts as new once. */
@@ -14,7 +15,7 @@ export function arrange(offers, settings, aiAnswers = {}, now = Date.now()) {
     .filter((o) => o.stores.some((s) => settings.stores.includes(s)))
     .filter((o) => !(o.endsAt && o.endsAt <= now))
     .map((o) => {
-      const print = combine(o.print, aiAnswers[o.id]);
+      const print = combine(o.print, aiAnswers[offerCode(o)]);
       return { ...o, print, catch: catchLine(print), startsAt: o.startsAt && o.startsAt > now ? o.startsAt : null };
     });
   const ends = (o) => o.endsAt ?? (o.endDay ? Date.parse(`${o.endDay}T23:59:59Z`) : Infinity);

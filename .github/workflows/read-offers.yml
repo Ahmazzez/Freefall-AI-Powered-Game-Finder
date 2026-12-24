@@ -1,0 +1,52 @@
+name: read offers
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+    - cron: '7 16 * * *' # just after Epic's free game changes in winter
+    - cron: '7 15 * * *' # and in summer
+  push:
+    branches: [main]
+    paths: ['ai/**', 'extension/lib/**', '.github/workflows/read-offers.yml']
+  workflow_dispatch:
+    inputs:
+      accuracy:
+        description: Also run the accuracy test
+        type: boolean
+        default: true
+permissions:
+  contents: write # to publish the answers branch
+concurrency:
+  group: read-offers
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AI_MODEL: ${{ vars.AI_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the last answers
+        run: |
+          mkdir out
+          if git fetch --depth=1 origin answers; then
+            for f in answers.json accuracy.json; do git show "FETCH_HEAD:$f" > "out/$f" || rm -f "out/$f"; done
+          fi
+      - name: Read new offers
+        run: node ai/update.js out/answers.json out/answers.json
+      - name: Accuracy test
+        if: ${{ inputs.accuracy }}
+        run: node ai/accuracy.js out/accuracy.json
+      - name: Publish
+        run: |
+          # The branch holds only the latest answers: one commit, replaced each time.
+          cd out
+          [ -f answers.json ] || exit 0
+          git init -q -b answers
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Latest answers"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" answers

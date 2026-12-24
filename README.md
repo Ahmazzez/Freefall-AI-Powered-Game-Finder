@@ -24,35 +24,45 @@ Needs Node 22 or newer for the demo and tests. There is nothing to install.
 
 ## How the AI is used
 
-Fixed rules read every offer first. Then, if you turn it on, the model built into Chrome
-(Gemini Nano) reads the same text. It runs on your computer, so there is no key, no server and
-no cost, and nothing is sent anywhere.
+Fixed rules read every offer first. Then Claude reads the same text for catches the rules miss,
+like "only works if you already have the game installed", and adds a genre.
 
-- It must answer in a fixed format, and anything else is thrown away.
-- It can add a catch, but it can't remove one the rules found.
-- It reads each offer in a fresh session, so one listing can't influence another.
-- Prices, discounts and dates never come from the AI.
+```
+every few hours, on GitHub                     in each person's browser
+new offers -> Claude reads each one once  ->   one small file of answers -> the catch on the card
+```
 
-Not every computer can run it. See Chrome's
-[requirements](https://developer.chrome.com/docs/ai/prompt-api). Everything else works without it.
+The first version ran an AI model inside Chrome. That meant a download of several GB for every
+person, to read the same hundred short listings. Reading each offer once and sharing the answer
+needs no download, no key and no particular computer.
 
-### Accuracy so far
+- **Safe to be wrong.** Answers must use a fixed list of words, checked by the job and again by
+  the extension. A bad answer can mislabel an offer but do nothing worse.
+- **It can add a catch, never remove one** the rules found.
+- **One offer per request**, so one listing can't influence another.
+- **Prices, discounts and dates never come from the AI.**
+- **If it's down,** the rules carry on alone and nobody sees an error.
 
-`extension/lib/labelled-offers.js` has 24 invented offers with the right answers. Both the offers
-and the rules were written for this project, so treat this as a starting point.
+### Accuracy
+
+`ai/labelled-offers.js` has 24 invented offers with the right answers. Both the offers and the
+rules were written for this project, so treat this as a starting point.
 
 | | Fully right |
 | --- | --- |
 | Rules only | 18 of 24 |
 | Rules and AI | not measured yet |
 
-To measure the AI, open **Settings**, then **AI setup and accuracy test**.
+### Running your own
 
-### Setting it up
+1. Fork the repo and change `ANSWERS_URL` in `extension/lib/answers.js`, and the matching line in
+   `extension/manifest.json`, to your fork.
+2. Add an Anthropic API key as a secret called `ANTHROPIC_API_KEY`, under **Settings**, **Secrets
+   and variables**, **Actions**. Give it a low spending limit.
+3. Open **Actions**, **read offers**, **Run workflow**. This also runs the accuracy test.
 
-Press **Set up AI** in Freefall. Chrome downloads the model once. It's several GB, and Chrome can
-go quiet for minutes before and after the download, so the setup page shows the time passed and
-what to try if nothing moves. It runs in its own tab because closing a popup stops its work.
+Each run reads at most 150 offers. GitHub pauses scheduled jobs in public repos after 60 days
+without activity, and one click on the Actions page turns them back on.
 
 ## Where the data comes from
 
@@ -60,6 +70,7 @@ what to try if nothing moves. It runs in its own tab because closing a popup sto
 | --- | --- | --- |
 | [GamerPower API](https://www.gamerpower.com/api-read) | Free offers from all stores | Links back to GamerPower |
 | Epic Games Store | Exact end times, next free game | Undocumented, so it may change |
+| Answers file in this repo | The AI's answers | Holds labels only, not the listings |
 | [CheapShark API](https://apidocs.cheapshark.com/) | Sales | Uses CheapShark links, and only runs while you're looking |
 
 CheapShark lists sales by discount, and hundreds can sit above the chosen range. Freefall finds
@@ -69,7 +80,7 @@ the rest of the range. That is 11 requests at most, kept for an hour.
 ## Privacy
 
 No accounts, no tracking and no server. Settings stay in your browser. The extension can only
-contact the three services above.
+contact the services above.
 
 ## Known limits
 

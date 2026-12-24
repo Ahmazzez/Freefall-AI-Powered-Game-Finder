@@ -37,6 +37,12 @@
     const u = new URL(url);
     if (u.hostname.includes('epicgames')) return reply(epic);
     if (u.hostname.includes('gamerpower')) return reply(offers);
+    if (u.hostname.includes('githubusercontent')) {
+      const [{ offerCode }, { parseGamerPower }] = await Promise.all([import('../extension/lib/answers.js'), import('../extension/lib/free.js')]);
+      const genres = { 'Lantern Bay': 'adventure', 'Copper Rails': 'puzzle', 'Quiet Forest': 'cozy', 'Pebble Knight': 'platformer' };
+      return reply({ answers: Object.fromEntries(parseGamerPower(offers).filter((o) => genres[o.title])
+        .map((o) => [offerCode(o), { kind: 'game', temporary: false, needs: [], genre: genres[o.title] }])) });
+    }
     const q = u.searchParams, wanted = q.get('storeID').split(',');
     const list = deals.filter((d) => wanted.includes(d.storeID) && Number(d.steamRatingPercent) >= Number(q.get('steamRating') ?? 0));
     if (q.get('sortBy') === 'Reviews') list.sort((a, b) => b.steamRatingPercent - a.steamRatingPercent);

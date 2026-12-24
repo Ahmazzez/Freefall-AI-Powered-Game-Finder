@@ -1,6 +1,6 @@
 // Reads an offer's description and works out the catch: is it a whole game, do you keep it,
-// and what do you need first? These rules always run. The AI (ai.js) reads the same text and
-// can add to what they find.
+// and what do you need first? These rules always run. An AI reads the same
+// text once for everyone (see answers.js) and can add to what they find.
 export const KINDS = ['game', 'add-on', 'in-game items', 'trial'];
 export const NEEDS = ['base game', 'reward points', 'extra account', 'new players only'];
 

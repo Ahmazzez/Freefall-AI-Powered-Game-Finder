@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catchLine, combine, readFinePrint } from '../extension/lib/fineprint.js';
-import { grade, TEST_OFFERS } from '../extension/lib/labelled-offers.js';
-import { aiStatus, checkAnswer, openReader, readAll } from '../extension/lib/ai.js';
+import { grade, TEST_OFFERS } from '../ai/labelled-offers.js';
+import { checkAnswer, checkAnswers, fetchAnswers, offerCode } from '../extension/lib/answers.js';
+import { KeyError, readMany, readOffer } from '../ai/reader.js';
+import { update } from '../ai/update.js';
 import { arrange, remember, unseen } from '../extension/lib/filter.js';
 import { DEFAULTS } from '../extension/lib/stores.js';
 
@@ -22,22 +24,50 @@ test('the AI can add a catch but not remove one, or turn an add-on into a game',
   assert.equal(combine(rules, null), rules);
 });
 
-test('bad AI answers are thrown away', () => {
-  for (const bad of ['', 'Sure! Here you go', '{}', '{"kind":"free money","temporary":false,"needs":[]}', 'null']) assert.equal(checkAnswer(bad), null);
-  assert.deepEqual(checkAnswer('{"kind":"game","temporary":false,"needs":["base game","your password"],"genre":"x"}'), { kind: 'game', temporary: false, needs: ['base game'], genre: null });
+const good = { kind: 'game', temporary: false, needs: [], genre: 'cozy' };
+const claude = (answer, status = 200) => ({ ok: status < 400, status, text: async () => 'no', json: async () => ({ content: [{ type: 'text', text: typeof answer === 'string' ? answer : JSON.stringify(answer) }], usage: { input_tokens: 100, output_tokens: 10 } }) });
+const setup = { apiKey: 'secret-key', model: 'm', wait: async () => {} };
+const longText = (s) => `${s} `.repeat(10);
+
+test('only known words are accepted from the AI or the published file', () => {
+  for (const bad of [null, {}, 'game', { kind: 'free money', temporary: false, needs: [] }, { kind: 'game', temporary: 'no', needs: [] }]) assert.equal(checkAnswer(bad), null);
+  assert.deepEqual(checkAnswer({ kind: 'game', temporary: false, needs: ['base game', 'your password'], genre: 'x' }), { kind: 'game', temporary: false, needs: ['base game'], genre: null });
+  assert.deepEqual(Object.keys(checkAnswers({ answers: { abc: good, '<img>': good, def: { kind: 'x' } } })), ['abc']);
 });
 
-test('AI status and one clean session per offer', async () => {
-  assert.equal(await aiStatus(undefined), 'unavailable');
-  assert.equal(await aiStatus({ availability: async () => 'downloadable' }), 'download');
-  assert.equal(await aiStatus({ availability: async () => 'downloading' }), 'downloading');
-  assert.equal(await aiStatus({ availability: async () => { throw new Error('x'); } }), 'unavailable');
-  let open = 0, options;
-  const session = { prompt: async (_, o) => { options = o; return '{"kind":"game","temporary":false,"needs":[],"genre":"cozy"}'; }, destroy: () => { open--; } };
-  const reader = await openReader({ model: { create: async () => ({ clone: async () => { open++; return session; }, destroy() {} }) } });
-  assert.equal((await reader.read({ title: 'A', type: 'Game', text: 'b' })).genre, 'cozy');
-  assert.equal(open, 0);
-  assert.ok(options.responseConstraint);
+test('an answer only applies to the exact wording that was read', () => {
+  assert.equal(offerCode({ text: 'Free to keep' }), offerCode({ text: 'Free to keep' }));
+  assert.notEqual(offerCode({ text: 'Free to keep' }), offerCode({ text: 'Free to keep.' }));
+  assert.match(offerCode({ text: 'é漢' }), /^[0-9a-z]{1,12}$/);
+});
+
+test('missing answers never break the extension', async () => {
+  assert.equal(await fetchAnswers({ fetchImpl: async () => ({ ok: false, status: 404 }) }), null);
+  assert.equal(await fetchAnswers({ fetchImpl: async () => { throw new Error('offline'); } }), null);
+});
+
+test('reading: retries when busy, stops on a bad key, survives nonsense', async () => {
+  let calls = 0;
+  const r = await readOffer({ title: 'A', type: 'Game', text: 'x' }, { ...setup, fetchImpl: async (_, o) => { calls++; assert.equal(JSON.parse(o.body).messages.length, 1); return calls < 3 ? claude('', 529) : claude(good); } });
+  assert.deepEqual([r.answer, r.tokens, calls], [good, 110, 3]);
+  await assert.rejects(readMany([{ text: 'x' }], { ...setup, fetchImpl: async () => claude('', 401) }), KeyError);
+  assert.equal((await readOffer({ text: 'x' }, { ...setup, fetchImpl: async () => claude('Sure!') })).answer, null);
+  let tries = 0;
+  const all = await readMany(Array(100).fill({ text: 'x' }), { ...setup, fetchImpl: async () => { tries++; return claude('', 400); } });
+  assert.ok(tries < 12 && all.good === 0, `${tries} tries`);
+});
+
+test('the job reads each offer once, forgets finished ones and keeps them if a feed is down', async () => {
+  const offers = ['one', 'two'].map((t) => ({ title: t, type: 'Game', text: longText(t) }));
+  let calls = 0;
+  const fetchImpl = async () => { calls++; return claude(good); };
+  const first = await update({ ...setup, old: { gone: good }, offers, problems: [], fetchImpl });
+  assert.deepEqual([calls, Object.keys(first.answers).length, first.answers.gone], [2, 2, undefined]);
+  await update({ ...setup, old: first.answers, offers, problems: [], fetchImpl });
+  assert.equal(calls, 2, 'nothing new, nothing sent');
+  assert.ok((await update({ ...setup, old: { gone: good }, offers: [], problems: ['GamerPower'], fetchImpl })).answers.gone);
+  const noKey = await update({ old: {}, offers, problems: [], fetchImpl });
+  assert.deepEqual([noKey.answers, calls], [{}, 2]);
 });
 
 test('the list: stores, sections, expired offers and order', () => {
@@ -45,14 +75,14 @@ test('the list: stores, sections, expired offers and order', () => {
   const offer = (id, o) => ({ id, title: id, stores: ['steam'], endsAt: null, endDay: null, startsAt: null, worth: 5, beta: false, print: { kind: 'game', temporary: false, needs: [], genre: null }, ...o });
   const all = [
     offer('catch', { print: { kind: 'game', temporary: false, needs: ['reward points'], genre: null }, endDay: '2026-12-25' }),
-    offer('later'), offer('soon', { endsAt: now + 1000 }), offer('over', { endsAt: now - 1 }), offer('phone', { stores: ['mobile'] }),
+    offer('later', { text: 'later text' }), offer('soon', { endsAt: now + 1000 }), offer('over', { endsAt: now - 1 }), offer('phone', { stores: ['mobile'] }),
     offer('next', { startsAt: now + 1000, endsAt: now + 9000 }), offer('dlc', { print: { kind: 'add-on', temporary: false, needs: [], genre: null } }),
   ];
   const r = arrange(all, DEFAULTS, {}, now);
   assert.deepEqual(r.games.map((g) => g.id), ['soon', 'later', 'catch']);
   assert.deepEqual([r.addons.length, r.next.length], [1, 1]);
   assert.equal(arrange(all, { ...DEFAULTS, addons: false }, {}, now).addons.length, 0);
-  assert.equal(arrange(all, DEFAULTS, { later: { kind: 'trial', temporary: true, needs: [], genre: null } }, now).games.length, 2);
+  assert.equal(arrange(all, DEFAULTS, { [offerCode({ text: 'later text' })]: { kind: 'trial', temporary: true, needs: [], genre: null } }, now).games.length, 2);
 });
 
 test('the demo runs the same popup page as the extension', async () => {
@@ -67,16 +97,4 @@ test('new games count once, whichever feed names them', () => {
   const seen = remember(undefined, games);
   assert.equal(unseen([{ title: 'Moss Garden (Epic Games) Giveaway' }, { title: 'Quiet Forest' }], seen).length, 1);
   assert.equal(remember(Array.from({ length: 700 }, (_, i) => `g${i}`), games).length, 600);
-});
-
-test('reading saves as it goes, skips finished offers and gives up if nothing works', async () => {
-  const saved = { ai: { a: { kind: 'game' } } };
-  const storage = { get: async () => structuredClone(saved), set: async (o) => Object.assign(saved, o) };
-  const offers = ['a', 'b', 'c'].map((id) => ({ id, text: 'x' }));
-  const r = await readAll({ read: async (o) => { if (o.id === 'c') throw new Error('x'); return { kind: 'trial' }; } }, offers, storage);
-  assert.deepEqual(r, { done: 1, failed: 1, total: 2 });
-  assert.deepEqual(Object.keys(saved.ai), ['a', 'b']);
-  let tries = 0;
-  await readAll({ read: async () => { tries++; return null; } }, Array.from({ length: 50 }, (_, i) => ({ id: `z${i}`, text: 'x' })), storage);
-  assert.equal(tries, 5);
 });

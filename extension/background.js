@@ -1,5 +1,6 @@
 // Checks for free games a few times a day, and keeps the number on the toolbar icon equal to
 // the free games you haven't seen yet.
+import { fetchAnswers } from './lib/answers.js';
 import { fetchFree } from './lib/free.js';
 import { arrange, remember, unseen } from './lib/filter.js';
 import { cleanSettings } from './lib/stores.js';
@@ -23,7 +24,10 @@ async function updateBadge() {
 }
 
 async function check() {
-  try { await store.set({ free: { at: Date.now(), ...(await fetchFree()) } }); } catch (err) { console.warn(err.message); return; }
+  try {
+    const [free, ai] = await Promise.all([fetchFree(), fetchAnswers()]);
+    await store.set({ free: { at: Date.now(), ...free }, ...(ai && { ai }) });
+  } catch (err) { console.warn(err.message); return; }
   const { games, next, settings, toldGames } = await current();
 
   // Look again just after Epic's next free game starts, instead of up to four hours later.
