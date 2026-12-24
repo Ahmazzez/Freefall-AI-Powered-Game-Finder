@@ -26,7 +26,7 @@ export function checkAnswer(a) {
 }
 
 /** Goes up when answers are made in a new way, so old ones are read again. */
-export const VERSION = 2;
+export const VERSION = 3;
 
 export function checkAnswers(file) {
   const out = {};

@@ -31,8 +31,8 @@ export function readFinePrint({ title = '', type = '', text = '' }) {
 export function combine(rules, ai) {
   if (!ai) return rules;
   return {
-    // The feed already says whether something is an add-on, so the AI can only narrow it down.
-    kind: rules.kind === 'game' && ai.kind === 'trial' ? 'trial' : rules.kind === 'add-on' && ai.kind === 'in-game items' ? 'in-game items' : rules.kind,
+    // The feed already says whether something is an add-on, so the AI may only spot trials.
+    kind: rules.kind === 'game' && ai.kind === 'trial' ? 'trial' : rules.kind,
     temporary: rules.temporary || ai.temporary,
     needs: NEEDS.filter((n) => rules.needs.includes(n) || ai.needs.includes(n)),
     genre: ai.genre,

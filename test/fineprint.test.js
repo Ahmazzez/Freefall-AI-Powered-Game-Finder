@@ -28,13 +28,13 @@ const good = { kind: 'game', temporary: false, needs: [], genre: 'cozy' };
 const reply = (answer, status = 200) => ({ ok: status < 400, status, text: async () => 'no',
   json: async () => ({ message: { content: typeof answer === 'string' ? answer : JSON.stringify(answer) } }) });
 const model = 'small-model';
-const noCatch = { other_game_quote: '', points_quote: '', account_site: '', account_quote: '', new_players_quote: '', stops_working_quote: '', only_items: false, genre: 'cozy' };
+const noCatch = { other_game_quote: '', points_quote: '', account_site: '', account_quote: '', new_players_quote: '', stops_working_quote: '', genre: 'cozy' };
 const longText = (s) => `${s} `.repeat(10);
 
 test('only known words are accepted from the AI or the published file', () => {
   for (const bad of [null, {}, 'game', { kind: 'free money', temporary: false, needs: [] }, { kind: 'game', temporary: 'no', needs: [] }]) assert.equal(checkAnswer(bad), null);
   assert.deepEqual(checkAnswer({ kind: 'game', temporary: false, needs: ['base game', 'your password'], genre: 'x' }), { kind: 'game', temporary: false, needs: ['base game'], genre: null });
-  assert.deepEqual(Object.keys(checkAnswers({ version: 2, answers: { abc: good, '<img>': good, def: { kind: 'x' } } })), ['abc']);
+  assert.deepEqual(Object.keys(checkAnswers({ version: 3, answers: { abc: good, '<img>': good, def: { kind: 'x' } } })), ['abc']);
 });
 
 test('an answer only applies to the exact wording that was read', () => {
@@ -44,7 +44,7 @@ test('an answer only applies to the exact wording that was read', () => {
 });
 
 test('missing answers never break the extension', async () => {
-  assert.deepEqual(await fetchAnswers({ fetchImpl: async () => ({ ok: true, json: async () => ({ version: 2, updated: 'x', answers: { abc: good } }) }) }), { answers: { abc: good }, updated: null });
+  assert.deepEqual(await fetchAnswers({ fetchImpl: async () => ({ ok: true, json: async () => ({ version: 3, updated: 'x', answers: { abc: good } }) }) }), { answers: { abc: good }, updated: null });
   assert.equal(await fetchAnswers({ fetchImpl: async () => ({ ok: false, status: 404 }) }), null);
   assert.equal(await fetchAnswers({ fetchImpl: async () => { throw new Error('offline'); } }), null);
 });
@@ -118,8 +118,8 @@ test('a catch needs proof: the quote must be in the listing and fit the claim', 
   assert.equal(needs({ stops_working_quote: 'Claim it before Friday' }).temporary, false, 'a deadline is not an expiry');
   assert.deepEqual(needs({ account_site: 'Steam', account_quote: 'Log in to your Steam account' }).needs, [], 'the store itself');
   const dlc = { title: 'X', type: 'DLC', text: 'The base game is not required. Link your Twitch account, then enjoy 3 days of premium access.' };
-  const r = needs({ other_game_quote: 'The base game is not required', account_site: 'Twitch', account_quote: 'link your twitch account', stops_working_quote: '3 days of premium access', only_items: true }, dlc);
-  assert.deepEqual(r, { kind: 'in-game items', temporary: true, needs: ['extra account'], genre: 'cozy' });
+  const r = needs({ other_game_quote: 'The base game is not required', account_site: 'Twitch', account_quote: 'link your twitch account', stops_working_quote: '3 days of premium access' }, dlc);
+  assert.deepEqual(r, { kind: 'add-on', temporary: true, needs: ['extra account'], genre: 'cozy' });
   assert.equal(verify(null, offer), null);
 });
 
