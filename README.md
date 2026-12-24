@@ -14,8 +14,9 @@ Needs Node 22 or newer for the demo and tests. There is nothing to install.
 
 ## What it does
 
-- **Free games.** Checked every four hours. New ones put a number on the icon and can send an
-  alert. Epic's next free game is listed too.
+- **Free games.** Checked every four hours, and again just after Epic's next free game starts.
+- **A number on the icon** for free games you haven't seen yet. It clears when you open Freefall,
+  and new games are marked in the list. You can also get an alert.
 - **The catch.** "Free" often means you need the base game, reward points, an account on another
   site, or that it stops working in a week. Freefall says so on the card.
 - **Sales.** Drag two handles to choose a range, such as 80% to 90% off. Pick your stores, and
@@ -45,8 +46,13 @@ and the rules were written for this project, so treat this as a starting point.
 | Rules only | 18 of 24 |
 | Rules and AI | not measured yet |
 
-To measure the AI, open `chrome-extension://YOUR-EXTENSION-ID/ai-check.html`. The ID is on
-the extension's card in `chrome://extensions`.
+To measure the AI, open **Settings**, then **AI setup and accuracy test**.
+
+### Setting it up
+
+Press **Set up AI** in Freefall. Chrome downloads the model once. It's several GB, and Chrome can
+go quiet for minutes before and after the download, so the setup page shows the time passed and
+what to try if nothing moves. It runs in its own tab because closing a popup stops its work.
 
 ## Where the data comes from
 

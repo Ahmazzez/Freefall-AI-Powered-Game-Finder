@@ -1,5 +1,13 @@
 // Decides what the popup shows, from saved offers and settings.
 import { catchLine, combine } from './fineprint.js';
+import { titleKey } from './free.js';
+
+/** Names a game the same way whichever feed it came from, so it only counts as new once. */
+export const gameKey = (o) => titleKey(o.title);
+export const unseen = (games, seen = []) => games.filter((g) => !seen.includes(gameKey(g)));
+
+/** Add to a remembered list, dropping the oldest once it gets long. */
+export const remember = (list = [], games = []) => [...new Set([...list, ...games.map(gameKey)])].slice(-600);
 
 export function arrange(offers, settings, aiAnswers = {}, now = Date.now()) {
   const shown = offers

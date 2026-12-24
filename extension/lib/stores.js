@@ -21,13 +21,14 @@ export const DEFAULTS = {
   maxOff: 95,
   wellReviewed: true,
   addons: true,
+  badge: true,
   notify: true,
 };
 
 /** Settings come back from storage, so check them before use. */
 export function cleanSettings(saved = {}) {
   const s = { ...DEFAULTS };
-  for (const k of ['sales', 'wellReviewed', 'addons', 'notify']) if (typeof saved?.[k] === 'boolean') s[k] = saved[k];
+  for (const k of ['sales', 'wellReviewed', 'addons', 'badge', 'notify']) if (typeof saved?.[k] === 'boolean') s[k] = saved[k];
   if (Array.isArray(saved?.stores)) s.stores = STORES.map((x) => x.id).filter((id) => saved.stores.includes(id));
   const pct = (v, d) => (Number.isFinite(v) ? Math.min(99, Math.max(10, Math.round(v))) : d);
   const [a, b] = [pct(saved?.minOff, s.minOff), pct(saved?.maxOff, s.maxOff)];

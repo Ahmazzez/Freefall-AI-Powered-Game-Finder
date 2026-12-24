@@ -1,8 +1,8 @@
 // All text is set as text, never HTML: titles and descriptions come from other sites.
 import { fetchFree } from './lib/free.js';
 import { fetchSales } from './lib/sales.js';
-import { arrange } from './lib/filter.js';
-import { aiStatus, openReader } from './lib/ai.js';
+import { arrange, gameKey, remember } from './lib/filter.js';
+import { aiStatus, openReader, readAll } from './lib/ai.js';
 import { cleanSettings, STORES, storeName } from './lib/stores.js';
 
 const HOUR = 3_600_000;
@@ -49,9 +49,10 @@ function offerCard(o) {
   const [when, soon] = until(o);
   const place = o.stores.filter((s) => state.settings.stores.includes(s)).map(storeName).join(', ');
   const what = o.beta ? 'Playtest' : o.print.kind === 'game' ? o.print.genre && capital(o.print.genre) : capital(o.print.kind);
-  return h('li', {}, h('a', { class: `offer${!state.seen || state.seen.includes(o.id) ? '' : ' new'}`, href: o.url, target: '_blank', rel: 'noopener' }, picture(o),
+  const isNew = state.seen && !state.seen.includes(gameKey(o)) && o.print.kind === 'game';
+  return h('li', {}, h('a', { class: 'offer', href: o.url, target: '_blank', rel: 'noopener' }, picture(o),
     h('span', { class: 'info' },
-      h('h3', {}, o.title),
+      h('h3', {}, isNew && h('span', { class: 'tag' }, 'New'), o.title),
       h('p', { class: 'where' }, [place, what].filter(Boolean).join(', '), o.worth ? [' ', h('span', { class: 'was' }, usd(o.worth))] : null),
       when && h('p', { class: soon ? 'soon' : 'where' }, when),
       o.catch && h('p', { class: 'catch' }, o.catch))));
@@ -111,10 +112,14 @@ function salesSection() {
 
 function aiCard() {
   if (state.aiNote) return h('p', { class: 'note', role: 'status' }, state.aiNote);
-  if (state.aiState !== 'download') return null;
-  return h('div', { class: 'note' }, h('p', {}, h('b', {}, 'Let AI read the fine print. '), "Chrome's built-in AI spots more catches and adds genres. It runs on this computer and needs one large download."),
-    h('button', { type: 'button', onclick: runAi }, 'Turn on AI'));
+  // Closing a popup stops whatever it was doing, so the long download has its own tab.
+  if (!chrome.tabs || !['download', 'downloading'].includes(state.aiState)) return null;
+  const busy = state.aiState === 'downloading';
+  return h('div', { class: 'note' }, h('p', {}, h('b', {}, busy ? 'Chrome is still downloading the AI. ' : 'Let AI read the fine print. '),
+    busy ? 'This can take a while.' : "Chrome's built-in AI spots more catches and adds genres. It runs on this computer and needs one large download."),
+  h('button', { type: 'button', onclick: openAiPage }, busy ? 'See progress' : 'Set up AI'));
 }
+const openAiPage = () => chrome.tabs.create({ url: chrome.runtime.getURL('ai.html') });
 
 function draw() {
   const list = $('list');
@@ -133,7 +138,7 @@ function draw() {
       !games.length && h('p', { class: 'sub' }, 'Freefall checks every four hours and puts a number on its icon when one appears.'),
       state.free.problems?.length > 0 && h('p', { class: 'sub' }, `${state.free.problems.join(' and ')} didn't answer, so some may be missing.`),
       h('ul', { class: 'offers' }, games.map(offerCard)),
-      next.map((o) => h('p', { class: 'sub' }, `Next on ${o.stores.map(storeName).join(', ')}: ${o.title}, ${new Date(o.startsAt).toLocaleString('en-CA', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}`))),
+      next.map((o) => h('p', { class: 'sub' }, `Next on ${o.stores.map(storeName).join(', ')}: ${/^mystery game/i.test(o.title) ? 'a mystery game' : o.title}, ${new Date(o.startsAt).toLocaleString('en-CA', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}`))),
     aiCard(),
     addons.length > 0 && h('details', { open: openAddons }, h('summary', {}, `Free add-ons and trials (${addons.length})`), h('ul', { class: 'offers' }, addons.map(offerCard))),
     salesSection(),
@@ -149,7 +154,8 @@ function drawSettings() {
     h('fieldset', {}, h('legend', {}, 'Stores'), h('div', { class: 'stores' }, STORES.map((s) => h('label', {}, h('input', { type: 'checkbox', checked: settings.stores.includes(s.id),
       onchange: (e) => save({ stores: e.target.checked ? [...state.settings.stores, s.id] : state.settings.stores.filter((x) => x !== s.id) }) }), s.name)))),
     h('fieldset', {}, h('legend', {}, 'Show'), box('addons', 'Free add-ons and trials'), box('sales', 'Sales'), box('wellReviewed', 'Only sales that 70% or more like on Steam')),
-    h('fieldset', {}, h('legend', {}, 'Alerts'), box('notify', 'Tell me when a new game is free')));
+    h('fieldset', {}, h('legend', {}, 'New free games'), box('badge', 'Show how many on the Freefall icon'), box('notify', 'Send me an alert')),
+    ...(chrome.tabs && state.aiState !== 'unavailable' ? [h('button', { type: 'button', class: 'link', onclick: openAiPage }, 'AI setup and accuracy test')] : []));
 }
 
 async function save(change) {
@@ -198,24 +204,15 @@ async function loadSales() {
 }
 
 async function runAi() {
-  const waiting = (state.free?.offers ?? []).filter((o) => o.text && !state.ai[o.id]);
+  const { games, addons } = arrange(state.free?.offers ?? [], state.settings);
+  const waiting = [...games, ...addons].filter((o) => o.text && !state.ai[o.id]);
   if (!waiting.length) return;
-  state.aiNote = state.aiState === 'download' ? 'Downloading the AI. You can keep browsing.' : '';
-  if (state.aiNote) draw();
-  let reader;
   try {
-    reader = await openReader({ onProgress: (p) => { if (state.aiState === 'download' && p < 1) { state.aiNote = `Downloading the AI, ${Math.floor(p * 100)}%`; draw(); } } });
-    state.aiState = 'ready';
-    let failures = 0;
-    for (const [i, o] of waiting.entries()) {
-      state.aiNote = `AI is reading the fine print, ${i + 1} of ${waiting.length}`;
-      draw();
-      const answer = await reader.read(o).catch(() => null);
-      if (answer) { state.ai[o.id] = answer; await store.set({ ai: state.ai }); } else if (++failures >= 3) break;
-    }
-    state.aiNote = '';
-  } catch { state.aiNote = "The AI couldn't start on this computer. Everything else still works."; }
-  reader?.close();
+    const reader = await openReader();
+    await readAll(reader, waiting, store, (i, n) => { state.aiNote = `AI is reading the fine print, ${i + 1} of ${n}`; draw(); });
+    reader.close();
+  } catch { /* the rules' answers are already showing */ }
+  state.aiNote = '';
   draw();
 }
 
@@ -225,20 +222,23 @@ $('settings-button').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-expanded', String(open));
 });
 
-const saved = await store.get(['settings', 'ai', 'seen']);
+const saved = await store.get(['settings', 'ai', 'seenGames']);
 state.settings = cleanSettings(saved.settings);
 state.ai = saved.ai ?? {};
-state.seen = saved.seen; // unset on the first visit, when nothing should be marked as new
+state.seen = saved.seenGames; // unset on the first visit, when nothing should be marked as new
 drawSettings();
 draw();
+// The AI tab may be saving answers while this is open.
+chrome.storage.onChanged?.addListener((changes) => { if (changes.ai) { state.ai = changes.ai.newValue ?? {}; draw(); } });
+
 const [, , status] = await Promise.all([loadFree(), loadSales(), aiStatus()]);
 if (state.free) {
-  const ids = state.free.offers.map((o) => o.id);
-  // Forget answers for offers that are gone, and mark everything here as seen next time.
-  state.ai = Object.fromEntries(Object.entries(state.ai).filter(([id]) => ids.includes(id)));
-  await store.set({ seen: ids, ai: state.ai });
+  // These games are now on screen, so they no longer count as new. The background script
+  // sees this change and updates the number on the icon.
+  const { games } = arrange(state.free.offers, state.settings, state.ai);
+  await store.set({ seenGames: remember(state.seen, games) });
 }
-chrome.action?.setBadgeText({ text: '' });
 state.aiState = status;
+drawSettings();
 draw();
 if (status === 'ready') runAi();
