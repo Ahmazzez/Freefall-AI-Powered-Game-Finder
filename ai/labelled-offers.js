@@ -1,7 +1,9 @@
 // Invented offers with the right answers, written to copy the ways real listings hide a
-// catch. Used to measure the rules (npm test) and the AI (accuracy.js).
+// catch. PRACTICE_OFFERS were looked at while improving the rules and the AI's instructions.
+// FINAL_OFFERS were written before the AI's current instructions were first run, and must not be
+// used to improve anything: they are how we know it works on wording nobody tuned for.
 const o = (title, type, text, kind, temporary, needs = []) => ({ title, type, text, answer: { kind, temporary, needs } });
-export const TEST_OFFERS = [
+export const PRACTICE_OFFERS = [
   o('Lantern Bay', 'Game', 'A slow fishing adventure. Free to keep on the Epic Games Store until January 3. Sign in to your Epic account and click Get.', 'game', false),
   o('Copper Rails', 'Game', 'Grab this train puzzle game free for 24 hours only! Log in to your Steam account and add it to your library.', 'game', false),
   o('Night Orchard', 'Game', 'Free this week on IndieGala. Login into your free IndieGala account and click Add to Your Library.', 'game', false),
@@ -28,11 +30,38 @@ export const TEST_OFFERS = [
   o('Garden Defense Mega Bundle', 'DLC', 'Adds twelve maps. Only works if you already have Garden Defense installed.', 'add-on', false, ['base game']),
 ];
 
+export const FINAL_OFFERS = [
+  o('Saltwind', 'Game', 'Sail between islands and trade spices. 100% off on Steam through December 30. Once it is in your library it stays there.', 'game', false),
+  o('Clocktower Heist', 'Game', 'Epic is giving this stealth game away until Thursday morning. Log in, press Get, done.', 'game', false),
+  o('Mushroom Post', 'Game', 'Name your own price, including nothing at all, over on itch.io. No account needed to download.', 'game', false),
+  o('Hexgrid Wars', 'Game', 'Pick up a Steam key from the GameVault site. You have to register there and confirm your email before a key is shown.', 'game', false, ['extra account']),
+  o('Pinball Planet', 'Game', 'Keys unlock for 15 loyalty points. Earn them by checking in to the community site each day.', 'game', false, ['reward points']),
+  o('Obsidian Legion', 'Game', 'Jump into the complete campaign this weekend at no charge. The game locks again on Monday, but your save carries over if you buy.', 'trial', true),
+  o('Rooftop Runner', 'Game', 'Ten hours of play on the house. When the clock runs out you can purchase the game to carry on.', 'trial', true),
+  o('Winter Village Sim', 'Game', 'The developers are celebrating their anniversary by making the game free for one day. Add it now and it is yours for good.', 'game', false),
+  o('Dungeon Letters', 'Game', 'Typing meets role-playing. Get it for nothing on GOG, just subscribe to the GOG newsletter if you want to hear about more.', 'game', false),
+  o('Kart Kingdom', 'Game', 'Connect your Discord account on the promo page and the bot will send you a key for the game.', 'game', false, ['extra account']),
+  o('Space Farm Deluxe', 'Game', 'Was $19.99, now $0.00 on the Epic Games Store. Holiday gift number six.', 'game', false),
+  o('Signal Lost', 'Game', 'A short horror story about a radio station. Free forever starting today, says the solo developer.', 'game', false),
+  o('Titan Forge: Ashen Realm', 'DLC', 'A new region with six quests. It will not launch unless Titan Forge is on your account.', 'add-on', false, ['base game']),
+  o('Rail Baron: Alpine Route', 'DLC', 'Forty kilometres of mountain track. Owners of Rail Baron can add it at no cost until January 6.', 'add-on', false, ['base game']),
+  o('Fable Quest Prologue', 'DLC', 'This side story runs by itself, so you can play it even if you have never bought Fable Quest.', 'add-on', false),
+  o('Blade Circuit Starter Weapons', 'DLC', 'Four weapons for people making their first account. If you have played before, the code will not work.', 'in-game items', false, ['new players only']),
+  o('Skate Union Hoodie', 'DLC', 'Dress your skater in the winter hoodie. Sign up with PromoHub to see your code.', 'in-game items', false, ['extra account']),
+  o('Empire Online Gold Rush', 'DLC', 'Doubles the gold you earn for the next week once activated.', 'in-game items', true),
+  o('Warband Mounts Bundle', 'DLC', 'Two horses and a saddle for your hero. Spend 30 arena credits to unlock the code.', 'in-game items', false, ['reward points']),
+  o('City Planner: Harbor Set', 'DLC', 'Adds docks, cranes and ferries. City Planner itself is sold separately.', 'add-on', false, ['base game']),
+  o('Phantom Squad Welcome Crate', 'DLC', 'Reserved for recruits who have not logged in before. Holds a camo, a banner and 500 coins.', 'in-game items', false, ['new players only']),
+  o('Mystic Match VIP Pass', 'DLC', 'Enjoy VIP perks for fourteen days, then your account goes back to normal.', 'in-game items', true),
+  o('Deep Sea Diver: Coral Maps', 'DLC', 'Three extra maps, free to claim on Steam this month. You must have the main game to load them.', 'add-on', false, ['base game']),
+  o('Galaxy Traders Soundtrack Stage', 'DLC', 'A playable music level and the full soundtrack, a thank you from the team. Nothing else is needed.', 'add-on', false),
+];
+
 /** How often an answer was exactly right, field by field. */
-export function grade(answers) {
+export function grade(answers, offers = PRACTICE_OFFERS) {
   const right = { kind: 0, temporary: 0, needs: 0, all: 0 };
   const wrong = [];
-  TEST_OFFERS.forEach((t, i) => {
+  offers.forEach((t, i) => {
     const a = answers[i] ?? {};
     const ok = {
       kind: a.kind === t.answer.kind, temporary: a.temporary === t.answer.temporary,
@@ -41,5 +70,5 @@ export function grade(answers) {
     for (const k of Object.keys(ok)) right[k] += ok[k];
     if (Object.values(ok).every(Boolean)) right.all++; else wrong.push({ title: t.title, expected: t.answer, got: a });
   });
-  return { total: TEST_OFFERS.length, right, wrong };
+  return { total: offers.length, right, wrong };
 }

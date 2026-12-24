@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen3.5:2b-q4_K_M', 'qwen3.5:4b-q4_K_M', 'gemma4:e2b']
+        model: ['qwen3.5:4b-q4_K_M', 'gemma4:e2b', 'gemma4:e4b']
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

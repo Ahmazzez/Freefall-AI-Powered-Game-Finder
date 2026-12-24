@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catchLine, combine, readFinePrint } from '../extension/lib/fineprint.js';
-import { grade, TEST_OFFERS } from '../ai/labelled-offers.js';
+import { FINAL_OFFERS, grade, PRACTICE_OFFERS as TEST_OFFERS } from '../ai/labelled-offers.js';
 import { checkAnswer, checkAnswers, fetchAnswers, offerCode } from '../extension/lib/answers.js';
-import { readMany, readOffer } from '../ai/reader.js';
+import { readMany, readOffer, verify } from '../ai/reader.js';
 import { update } from '../ai/update.js';
 import { arrange, remember, unseen } from '../extension/lib/filter.js';
 import { DEFAULTS } from '../extension/lib/stores.js';
@@ -28,12 +28,13 @@ const good = { kind: 'game', temporary: false, needs: [], genre: 'cozy' };
 const reply = (answer, status = 200) => ({ ok: status < 400, status, text: async () => 'no',
   json: async () => ({ message: { content: typeof answer === 'string' ? answer : JSON.stringify(answer) } }) });
 const model = 'small-model';
+const noCatch = { other_game_quote: '', points_quote: '', account_site: '', account_quote: '', new_players_quote: '', stops_working_quote: '', only_items: false, genre: 'cozy' };
 const longText = (s) => `${s} `.repeat(10);
 
 test('only known words are accepted from the AI or the published file', () => {
   for (const bad of [null, {}, 'game', { kind: 'free money', temporary: false, needs: [] }, { kind: 'game', temporary: 'no', needs: [] }]) assert.equal(checkAnswer(bad), null);
   assert.deepEqual(checkAnswer({ kind: 'game', temporary: false, needs: ['base game', 'your password'], genre: 'x' }), { kind: 'game', temporary: false, needs: ['base game'], genre: null });
-  assert.deepEqual(Object.keys(checkAnswers({ answers: { abc: good, '<img>': good, def: { kind: 'x' } } })), ['abc']);
+  assert.deepEqual(Object.keys(checkAnswers({ version: 2, answers: { abc: good, '<img>': good, def: { kind: 'x' } } })), ['abc']);
 });
 
 test('an answer only applies to the exact wording that was read', () => {
@@ -43,7 +44,7 @@ test('an answer only applies to the exact wording that was read', () => {
 });
 
 test('missing answers never break the extension', async () => {
-  assert.deepEqual(await fetchAnswers({ fetchImpl: async () => ({ ok: true, json: async () => ({ updated: 'x', answers: { abc: good } }) }) }), { answers: { abc: good }, updated: null });
+  assert.deepEqual(await fetchAnswers({ fetchImpl: async () => ({ ok: true, json: async () => ({ version: 2, updated: 'x', answers: { abc: good } }) }) }), { answers: { abc: good }, updated: null });
   assert.equal(await fetchAnswers({ fetchImpl: async () => ({ ok: false, status: 404 }) }), null);
   assert.equal(await fetchAnswers({ fetchImpl: async () => { throw new Error('offline'); } }), null);
 });
@@ -51,9 +52,9 @@ test('missing answers never break the extension', async () => {
 test('reading: one offer per request, survives nonsense, gives up when broken, stops on time', async () => {
   const one = await readOffer({ title: 'A', type: 'Game', text: 'x' }, { model, fetchImpl: async (_, o) => {
     const body = JSON.parse(o.body);
-    assert.equal(body.messages.filter((m) => m.role === 'user').length, 1);
+    assert.deepEqual(JSON.parse(body.messages.at(-1).content), { title: 'A', listed_as: 'Game', text: 'x' });
     assert.ok(body.format);
-    return reply(good);
+    return reply(noCatch);
   } });
   assert.deepEqual(one, good);
   assert.equal(await readOffer({ text: 'x' }, { model, fetchImpl: async () => reply('Sure!') }), null);
@@ -63,14 +64,14 @@ test('reading: one offer per request, survives nonsense, gives up when broken, s
   assert.equal(tries, 5);
   assert.match(broken.lastError.message, /500/);
   let clock = 0;
-  const timed = await readMany(offers, { model, fetchImpl: async () => { clock += 60_000; return reply(good); } }, { minutes: 10, now: () => clock });
+  const timed = await readMany(offers, { model, fetchImpl: async () => { clock += 60_000; return reply(noCatch); } }, { minutes: 10, now: () => clock });
   assert.equal(timed.good, 11);
 });
 
 test('the job reads each offer once, forgets finished ones and keeps them if a feed is down', async () => {
   const offers = ['one', 'two'].map((t) => ({ title: t, type: 'Game', text: longText(t) }));
   let calls = 0;
-  const fetchImpl = async () => { calls++; return reply(good); };
+  const fetchImpl = async () => { calls++; return reply(noCatch); };
   const setup = { model };
   const first = await update({ ...setup, old: { gone: good }, offers, problems: [], fetchImpl });
   assert.deepEqual([calls, Object.keys(first.answers).length, first.answers.gone], [2, 2, undefined]);
@@ -108,4 +109,23 @@ test('new games count once, whichever feed names them', () => {
   const seen = remember(undefined, games);
   assert.equal(unseen([{ title: 'Moss Garden (Epic Games) Giveaway' }, { title: 'Quiet Forest' }], seen).length, 1);
   assert.equal(remember(Array.from({ length: 700 }, (_, i) => `g${i}`), games).length, 600);
+});
+
+test('a catch needs proof: the quote must be in the listing and fit the claim', () => {
+  const offer = { title: 'Copper Rails', type: 'Game', text: 'Free for 24 hours only! Claim it before Friday. Log in to your Steam account.' };
+  const needs = (raw, o = offer) => verify({ ...noCatch, ...raw }, o);
+  assert.deepEqual(needs({ other_game_quote: 'You must own Rail Baron' }).needs, [], 'invented quote');
+  assert.equal(needs({ stops_working_quote: 'Claim it before Friday' }).temporary, false, 'a deadline is not an expiry');
+  assert.deepEqual(needs({ account_site: 'Steam', account_quote: 'Log in to your Steam account' }).needs, [], 'the store itself');
+  const dlc = { title: 'X', type: 'DLC', text: 'The base game is not required. Link your Twitch account, then enjoy 3 days of premium access.' };
+  const r = needs({ other_game_quote: 'The base game is not required', account_site: 'Twitch', account_quote: 'link your twitch account', stops_working_quote: '3 days of premium access', only_items: true }, dlc);
+  assert.deepEqual(r, { kind: 'in-game items', temporary: true, needs: ['extra account'], genre: 'cozy' });
+  assert.equal(verify(null, offer), null);
+});
+
+test('rules alone on the final offers', (t) => {
+  const r = grade(FINAL_OFFERS.map(readFinePrint), FINAL_OFFERS);
+  t.diagnostic(`rules on final offers: ${r.right.all}/${r.total}`);
+  assert.equal(FINAL_OFFERS.length, 24);
+  assert.equal(new Set([...FINAL_OFFERS, ...TEST_OFFERS].map((o) => o.title)).size, 48);
 });

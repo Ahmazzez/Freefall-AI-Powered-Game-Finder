@@ -12,6 +12,7 @@ permissions:
   contents: write # to publish the answers branch
 concurrency:
   group: read-offers
+  cancel-in-progress: ${{ github.event_name == 'push' }} # new code replaces an old run
 env:
   MODEL: qwen3.5:4b-q4_K_M
 jobs:

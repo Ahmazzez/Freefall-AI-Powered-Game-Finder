@@ -25,8 +25,12 @@ export function checkAnswer(a) {
   return { kind: a.kind, temporary: a.temporary, needs: NEEDS.filter((n) => a.needs.includes(n)), genre: GENRES.includes(a.genre) && a.genre !== 'other' ? a.genre : null };
 }
 
+/** Goes up when answers are made in a new way, so old ones are read again. */
+export const VERSION = 2;
+
 export function checkAnswers(file) {
   const out = {};
+  if (file?.version !== VERSION) return out;
   for (const [code, a] of Object.entries(file?.answers ?? {}).slice(0, 2000)) {
     const ok = /^[0-9a-z]{1,12}$/.test(code) && checkAnswer(a);
     if (ok) out[code] = ok;

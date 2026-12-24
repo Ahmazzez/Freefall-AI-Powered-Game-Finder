@@ -3,7 +3,7 @@
 // Without AI_MODEL set, it only tidies the file and reports how many offers are waiting.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchFree } from '../extension/lib/free.js';
-import { checkAnswers, offerCode } from '../extension/lib/answers.js';
+import { checkAnswers, offerCode, VERSION } from '../extension/lib/answers.js';
 import { readMany } from './reader.js';
 
 const SHORTEST = 40; // less text than this has no fine print to read
@@ -41,5 +41,5 @@ if (process.argv[1]?.endsWith('update.js')) {
   say(model ? `${r.offers} offers, ${r.waiting} new, ${r.good} read, ${r.bad} failed, ${Math.round(r.seconds)} seconds.` : `${r.offers} offers, ${r.waiting} waiting to be read.`);
   if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `waiting=${r.waiting}\n`);
   // Only the labels are published, not the listings themselves, which belong to GamerPower.
-  writeFileSync(after, `${JSON.stringify({ updated: new Date().toISOString(), model: model ?? file.model ?? null, offers: r.offers, answers: r.answers }, null, 1)}\n`);
+  writeFileSync(after, `${JSON.stringify({ version: VERSION, updated: new Date().toISOString(), model: model ?? file.model ?? null, offers: r.offers, answers: r.answers }, null, 1)}\n`);
 }

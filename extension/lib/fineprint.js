@@ -4,7 +4,7 @@
 export const KINDS = ['game', 'add-on', 'in-game items', 'trial'];
 export const NEEDS = ['base game', 'reward points', 'extra account', 'new players only'];
 
-const STORE_ACCOUNT = /^(?:epic(?: games)?(?: store)?|steam|gog(?:\.com)?|itch\.?io|indiegala|ubisoft(?: connect)?|existing|own|free|new|store|game|your)$/i;
+export const STORE_ACCOUNT = /^(?:epic(?: games)?(?: store)?|steam|gog(?:\.com)?|itch\.?io|indiegala|ubisoft(?: connect)?|existing|own|free|new|store|game|your)$/i;
 
 export function readFinePrint({ title = '', type = '', text = '' }) {
   const all = `${title}\n${text}`;
@@ -31,8 +31,8 @@ export function readFinePrint({ title = '', type = '', text = '' }) {
 export function combine(rules, ai) {
   if (!ai) return rules;
   return {
-    // The feed already says whether something is an add-on, so the AI can't promote it to a game.
-    kind: rules.kind === 'game' ? ai.kind : rules.kind === 'add-on' && ai.kind === 'in-game items' ? ai.kind : rules.kind,
+    // The feed already says whether something is an add-on, so the AI can only narrow it down.
+    kind: rules.kind === 'game' && ai.kind === 'trial' ? 'trial' : rules.kind === 'add-on' && ai.kind === 'in-game items' ? 'in-game items' : rules.kind,
     temporary: rules.temporary || ai.temporary,
     needs: NEEDS.filter((n) => rules.needs.includes(n) || ai.needs.includes(n)),
     genre: ai.genre,
