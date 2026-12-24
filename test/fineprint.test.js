@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { catchLine, combine, readFinePrint } from '../extension/lib/fineprint.js';
 import { grade, TEST_OFFERS } from '../ai/labelled-offers.js';
 import { checkAnswer, checkAnswers, fetchAnswers, offerCode } from '../extension/lib/answers.js';
-import { KeyError, readMany, readOffer } from '../ai/reader.js';
+import { chooseAi, KeyError, readMany, readOffer } from '../ai/reader.js';
 import { update } from '../ai/update.js';
 import { arrange, remember, unseen } from '../extension/lib/filter.js';
 import { DEFAULTS } from '../extension/lib/stores.js';
@@ -25,8 +25,15 @@ test('the AI can add a catch but not remove one, or turn an add-on into a game',
 });
 
 const good = { kind: 'game', temporary: false, needs: [], genre: 'cozy' };
-const claude = (answer, status = 200) => ({ ok: status < 400, status, text: async () => 'no', json: async () => ({ content: [{ type: 'text', text: typeof answer === 'string' ? answer : JSON.stringify(answer) }], usage: { input_tokens: 100, output_tokens: 10 } }) });
-const setup = { apiKey: 'secret-key', model: 'm', wait: async () => {} };
+const reply = (answer, status = 200, why = 'no') => {
+  const text = typeof answer === 'string' ? answer : JSON.stringify(answer);
+  return { ok: status < 400, status, text: async () => why, json: async () => ({
+    candidates: [{ content: { parts: [{ text: 'thinking', thought: true }, { text }] } }], usageMetadata: { totalTokenCount: 110 },
+    content: [{ type: 'text', text }], usage: { input_tokens: 100, output_tokens: 10 },
+  }) };
+};
+const gemini = chooseAi({ GEMINI_API_KEY: 'secret-key', ANTHROPIC_API_KEY: 'other' });
+const wait = async () => {};
 const longText = (s) => `${s} `.repeat(10);
 
 test('only known words are accepted from the AI or the published file', () => {
@@ -46,21 +53,42 @@ test('missing answers never break the extension', async () => {
   assert.equal(await fetchAnswers({ fetchImpl: async () => { throw new Error('offline'); } }), null);
 });
 
-test('reading: retries when busy, stops on a bad key, survives nonsense', async () => {
+test('the free AI is the default, and the key only goes in a header', async () => {
+  assert.equal(gemini.model, 'gemini-3.5-flash-lite');
+  assert.equal(chooseAi({ ANTHROPIC_API_KEY: 'k' }).model, 'claude-haiku-5-5');
+  assert.equal(chooseAi({ GEMINI_API_KEY: '' }), null);
+  for (const ai of [gemini, chooseAi({ ANTHROPIC_API_KEY: 'secret-key' })]) {
+    const r = await readOffer({ title: 'A', type: 'Game', text: 'x' }, ai, { fetchImpl: async (url, o) => {
+      assert.ok(!url.includes('secret-key') && !o.body.includes('secret-key') && Object.values(o.headers).includes('secret-key'));
+      return reply(good);
+    } });
+    assert.deepEqual([r.answer, r.tokens], [good, 110]);
+  }
+});
+
+test('reading: waits when busy, stops on a bad key or a used-up limit, survives nonsense', async () => {
   let calls = 0;
-  const r = await readOffer({ title: 'A', type: 'Game', text: 'x' }, { ...setup, fetchImpl: async (_, o) => { calls++; assert.equal(JSON.parse(o.body).messages.length, 1); return calls < 3 ? claude('', 529) : claude(good); } });
-  assert.deepEqual([r.answer, r.tokens, calls], [good, 110, 3]);
-  await assert.rejects(readMany([{ text: 'x' }], { ...setup, fetchImpl: async () => claude('', 401) }), KeyError);
-  assert.equal((await readOffer({ text: 'x' }, { ...setup, fetchImpl: async () => claude('Sure!') })).answer, null);
+  const busy = await readOffer({ text: 'x' }, gemini, { wait, fetchImpl: async () => (++calls < 3 ? reply('', 503) : reply(good)) });
+  assert.deepEqual([busy.answer, calls], [good, 3]);
+  await assert.rejects(readMany([{ text: 'x' }], gemini, { wait, fetchImpl: async () => reply('', 400, 'API key not valid. Please pass a valid API key.') }), KeyError);
+  assert.equal((await readOffer({ text: 'x' }, gemini, { fetchImpl: async () => reply('Sure!') })).answer, null);
+  const offers = Array(100).fill({ text: 'x' });
   let tries = 0;
-  const all = await readMany(Array(100).fill({ text: 'x' }), { ...setup, fetchImpl: async () => { tries++; return claude('', 400); } });
-  assert.ok(tries < 12 && all.good === 0, `${tries} tries`);
+  await readMany(offers, gemini, { wait, fetchImpl: async () => { tries++; return reply('', 400); } });
+  assert.equal(tries, 5);
+  let sent = 0;
+  const part = await readMany(offers, gemini, { wait, fetchImpl: async () => (++sent <= 20 ? reply(good) : reply('', 429)) });
+  assert.deepEqual([part.good, sent], [20, 23], 'keeps what it read before the limit');
+  const gaps = [];
+  await readMany(offers.slice(0, 3), gemini, { wait: async (ms) => gaps.push(ms), fetchImpl: async () => reply(good) });
+  assert.deepEqual(gaps, [6500, 6500]);
 });
 
 test('the job reads each offer once, forgets finished ones and keeps them if a feed is down', async () => {
   const offers = ['one', 'two'].map((t) => ({ title: t, type: 'Game', text: longText(t) }));
   let calls = 0;
-  const fetchImpl = async () => { calls++; return claude(good); };
+  const fetchImpl = async () => { calls++; return reply(good); };
+  const setup = { ai: gemini, wait };
   const first = await update({ ...setup, old: { gone: good }, offers, problems: [], fetchImpl });
   assert.deepEqual([calls, Object.keys(first.answers).length, first.answers.gone], [2, 2, undefined]);
   await update({ ...setup, old: first.answers, offers, problems: [], fetchImpl });

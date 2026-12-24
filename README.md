@@ -24,12 +24,12 @@ Needs Node 22 or newer for the demo and tests. There is nothing to install.
 
 ## How the AI is used
 
-Fixed rules read every offer first. Then Claude reads the same text for catches the rules miss,
+Fixed rules read every offer first. Then an AI reads the same text for catches the rules miss,
 like "only works if you already have the game installed", and adds a genre.
 
 ```
 every few hours, on GitHub                     in each person's browser
-new offers -> Claude reads each one once  ->   one small file of answers -> the catch on the card
+new offers -> the AI reads each one once  ->   one small file of answers -> the catch on the card
 ```
 
 The first version ran an AI model inside Chrome. That meant a download of several GB for every
@@ -57,11 +57,18 @@ rules were written for this project, so treat this as a starting point.
 
 1. Fork the repo and change `ANSWERS_URL` in `extension/lib/answers.js`, and the matching line in
    `extension/manifest.json`, to your fork.
-2. Add an Anthropic API key as a secret called `ANTHROPIC_API_KEY`, under **Settings**, **Secrets
-   and variables**, **Actions**. Give it a low spending limit.
+2. Get a free key from [Google AI Studio](https://aistudio.google.com/apikey), with no billing
+   account. Add it as a secret called `GEMINI_API_KEY`, under **Settings**, **Secrets and
+   variables**, **Actions**.
 3. Open **Actions**, **read offers**, **Run workflow**. This also runs the accuracy test.
 
-Each run reads at most 150 offers. GitHub pauses scheduled jobs in public repos after 60 days
+The job uses Gemini 3.5 Flash-Lite, which is free within daily limits. It sends one request every
+6.5 seconds and at most 150 per run. If it reaches a limit, it keeps what it has and reads the
+rest next time. Google may use free-tier requests to improve its products. Only public listings
+are sent, never anything about the people using Freefall. To use Claude instead, add an
+`ANTHROPIC_API_KEY` secret and leave out the Gemini one.
+
+GitHub pauses scheduled jobs in public repos after 60 days
 without activity, and one click on the Actions page turns them back on.
 
 ## Where the data comes from

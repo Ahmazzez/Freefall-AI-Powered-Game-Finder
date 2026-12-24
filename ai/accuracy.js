@@ -1,15 +1,15 @@
 // How good is the AI at spotting the catch? Runs the labelled offers and prints a table.
-//   ANTHROPIC_API_KEY=... node ai/accuracy.js [output.json]
+//   GEMINI_API_KEY=... node ai/accuracy.js [output.json]
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { combine, readFinePrint } from '../extension/lib/fineprint.js';
 import { grade, TEST_OFFERS } from './labelled-offers.js';
-import { readMany } from './reader.js';
+import { chooseAi, readMany } from './reader.js';
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
-if (!apiKey) { console.log('No ANTHROPIC_API_KEY, so the AI was not tested.'); process.exit(0); }
-const model = process.env.AI_MODEL || 'claude-haiku-5-5';
+const ai = chooseAi();
+if (!ai) { console.log('No GEMINI_API_KEY, so the AI was not tested.'); process.exit(0); }
+const { model } = ai;
 const rules = TEST_OFFERS.map(readFinePrint);
-const { results, bad, tokens, lastError } = await readMany(TEST_OFFERS, { apiKey, model });
+const { results, bad, tokens, lastError } = await readMany(TEST_OFFERS, ai);
 const scores = { 'Rules only': grade(rules), 'AI only': grade(results), 'Rules and AI': grade(rules.map((r, i) => combine(r, results[i]))) };
 
 const out = [`### Accuracy of ${model}`, '', '| | Fully right | Kind | Temporary | Needs |', '| --- | --- | --- | --- | --- |',
