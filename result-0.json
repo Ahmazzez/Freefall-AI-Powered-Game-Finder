@@ -1,0 +1,200 @@
+{
+ "tested": "2026-12-24T20:45:13.197Z",
+ "model": "gemma4:e4b",
+ "practice": {
+  "bad": 0,
+  "secondsPerOffer": 7.998291666666667,
+  "error": null,
+  "scores": {
+   "Rules only": {
+    "total": 24,
+    "kind": 23,
+    "temporary": 22,
+    "needs": 20,
+    "all": 18
+   },
+   "AI only": {
+    "total": 24,
+    "kind": 19,
+    "temporary": 23,
+    "needs": 24,
+    "all": 19
+   },
+   "Rules and AI": {
+    "total": 24,
+    "kind": 24,
+    "temporary": 24,
+    "needs": 24,
+    "all": 24
+   }
+  },
+  "invented": {
+   "Rules only": 0,
+   "Rules and AI": 0
+  },
+  "wrongBoth": []
+ },
+ "final": {
+  "bad": 0,
+  "secondsPerOffer": 6.78175,
+  "error": null,
+  "scores": {
+   "Rules only": {
+    "total": 24,
+    "kind": 18,
+    "temporary": 20,
+    "needs": 15,
+    "all": 11
+   },
+   "AI only": {
+    "total": 24,
+    "kind": 16,
+    "temporary": 21,
+    "needs": 20,
+    "all": 14
+   },
+   "Rules and AI": {
+    "total": 24,
+    "kind": 18,
+    "temporary": 21,
+    "needs": 20,
+    "all": 15
+   }
+  },
+  "invented": {
+   "Rules only": 0,
+   "Rules and AI": 0
+  },
+  "wrongBoth": [
+   {
+    "title": "Obsidian Legion",
+    "expected": {
+     "kind": "trial",
+     "temporary": true,
+     "needs": []
+    },
+    "got": {
+     "kind": "game",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Rooftop Runner",
+    "expected": {
+     "kind": "trial",
+     "temporary": true,
+     "needs": []
+    },
+    "got": {
+     "kind": "game",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Titan Forge: Ashen Realm",
+    "expected": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": [
+      "base game"
+     ]
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Blade Circuit Starter Weapons",
+    "expected": {
+     "kind": "in-game items",
+     "temporary": false,
+     "needs": [
+      "new players only"
+     ]
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Skate Union Hoodie",
+    "expected": {
+     "kind": "in-game items",
+     "temporary": false,
+     "needs": [
+      "extra account"
+     ]
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": [
+      "extra account"
+     ]
+    }
+   },
+   {
+    "title": "Empire Online Gold Rush",
+    "expected": {
+     "kind": "in-game items",
+     "temporary": true,
+     "needs": []
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "City Planner: Harbor Set",
+    "expected": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": [
+      "base game"
+     ]
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Phantom Squad Welcome Crate",
+    "expected": {
+     "kind": "in-game items",
+     "temporary": false,
+     "needs": [
+      "new players only"
+     ]
+    },
+    "got": {
+     "kind": "in-game items",
+     "temporary": false,
+     "needs": []
+    }
+   },
+   {
+    "title": "Mystic Match VIP Pass",
+    "expected": {
+     "kind": "in-game items",
+     "temporary": true,
+     "needs": []
+    },
+    "got": {
+     "kind": "add-on",
+     "temporary": true,
+     "needs": []
+    }
+   }
+  ]
+ }
+}
