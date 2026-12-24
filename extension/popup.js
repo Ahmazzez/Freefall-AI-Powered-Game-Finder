@@ -107,7 +107,7 @@ function salesSection() {
     : !deals ? h('p', { class: 'note' }, 'Looking for sales')
     : !deals.length ? h('p', { class: 'note' }, 'Nothing on sale in this range. Widen it, or turn on more stores in Settings.')
     : h('ul', { class: 'deals' }, deals.slice(0, 40).map(dealCard));
-  return h('section', {}, h('h2', {}, 'On sale'), h('p', { class: 'sub' }, 'Drag the handles to set how big a discount you want.'),
+  return h('section', {}, h('h2', {}, 'On sale'), h('p', { class: 'sub' }, 'Drag the handles to set how big a discount you want. Sale links open through CheapShark, which may earn a commission.'),
     h('div', { class: 'drop' }, gaugeEl, body));
 }
 

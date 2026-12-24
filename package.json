@@ -1,9 +1,9 @@
 {
   "name": "freefall",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Chrome extension that finds free PC games and deep discounts, and reads the fine print for you.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test", "demo": "node demo/serve.js" }
+  "scripts": { "test": "node --test", "demo": "node demo/serve.js", "package": "sh store/package.sh" }
 }

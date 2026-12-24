@@ -97,6 +97,9 @@ the rest of the range. That is 11 requests at most, kept for an hour.
 No accounts, no tracking and no server. Settings stay in your browser. The extension can only
 contact the services above.
 
+The full version is in [PRIVACY.md](PRIVACY.md). CheapShark and GamerPower may earn a commission
+from links you open. Freefall earns nothing.
+
 ## Known limits
 
 - Prices are in US dollars and may differ in your country.
