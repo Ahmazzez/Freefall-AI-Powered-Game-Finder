@@ -1,0 +1,68 @@
+/* Look: a parachute. The orange and white canopy hangs over the list, and the sales sit
+   beside a drop gauge that runs from full price down towards free. */
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Onest"; src: url("fonts/onest.woff2") format("woff2"); font-weight: 100 900; }
+:root { --plum: #2b1240; --lilac: #ece4f8; --paper: #fff; --orange: #ff6a1a; --rust: #a83a00; --violet: #6a35a3; --line: #d3c4e8; --soft: #5f4a75; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--lilac); }
+body { width: 440px; margin: 0 auto; background: var(--lilac); color: var(--plum); font: 14px/1.45 "Onest", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: var(--violet); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 6px; }
+
+header { position: relative; height: 148px; }
+.canopy { position: absolute; inset: 0 0 auto; width: 100%; height: 104px; display: block; }
+h1 { position: absolute; left: 18px; bottom: 0; font: 800 34px/1.1 "Unbounded", sans-serif; letter-spacing: -.04em; }
+#settings-button { position: absolute; right: 18px; bottom: 2px; background: var(--paper); border: 2px solid var(--plum); border-radius: 99px; padding: 5px 14px; font-weight: 600; }
+#settings-button:hover, #settings-button[aria-expanded="true"] { background: var(--plum); color: #fff; }
+
+main { padding: 14px 18px 6px; display: grid; gap: 22px; }
+h2 { font: 700 17px/1.25 "Unbounded", sans-serif; letter-spacing: -.02em; }
+.sub { color: var(--soft); margin-top: 3px; }
+.note { background: var(--paper); border-radius: 10px; padding: 12px 14px; }
+.note button, .retry { background: var(--violet); color: #fff; border: 0; border-radius: 99px; padding: 7px 16px; font-weight: 600; margin-top: 8px; }
+
+/* Free offers */
+.offers { display: grid; gap: 8px; margin-top: 10px; }
+.offer { display: grid; grid-template-columns: 104px minmax(0, 1fr); background: var(--paper); border-radius: 12px; overflow: hidden; color: inherit; text-decoration: none; min-height: 84px; }
+a.offer:hover h3, .deal:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.pic { background: var(--violet); color: #fff; display: grid; place-items: center; font: 700 22px "Unbounded", sans-serif; overflow: hidden; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info { padding: 9px 12px 10px; min-width: 0; }
+h3 { font-size: 15px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.where { color: var(--soft); }
+.was { text-decoration: line-through; }
+.soon { color: var(--rust); font-weight: 650; }
+.catch { margin-top: 5px; font-weight: 600; padding-left: 9px; border-left: 3px solid var(--orange); }
+.offer.new .pic { box-shadow: inset 0 0 0 4px var(--orange); }
+details summary { cursor: pointer; font: 700 15px/1.3 "Unbounded", sans-serif; letter-spacing: -.02em; }
+
+/* Sales: the gauge and the deals beside it */
+.drop { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.gauge { position: sticky; top: 12px; height: 300px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; font-weight: 600; font-size: 12px; text-align: center; }
+.gauge output { position: absolute; left: 41px; font: 700 13px/1 "Unbounded", sans-serif; transform: translateY(-50%); pointer-events: none; }
+.track { position: relative; width: 74px; height: 100%; }
+.track::before { content: ""; position: absolute; left: 12px; top: 10px; bottom: 10px; width: 6px; border-radius: 3px; background: var(--line); }
+.track .fill { position: absolute; left: 12px; width: 6px; background: var(--orange); }
+.track input { position: absolute; left: 0; top: 0; width: 30px; height: 100%; margin: 0; appearance: none; background: none; writing-mode: vertical-lr; direction: ltr; pointer-events: none; }
+.track input::-webkit-slider-runnable-track { background: none; }
+.track input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 20px; height: 20px; border-radius: 50%; background: var(--plum); border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--plum); cursor: grab; }
+.track input:focus-visible { outline: none; }
+.track input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--violet); }
+.deals { display: grid; gap: 6px; }
+.deal { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--paper); border-radius: 12px; padding: 9px 12px 9px 10px; color: inherit; text-decoration: none; }
+.off { font: 800 16px/1 "Unbounded", sans-serif; letter-spacing: -.04em; color: var(--rust); text-align: right; }
+.deal h3 { font-size: 14px; }
+
+/* Settings */
+#settings { margin: 14px 18px 0; background: var(--paper); border-radius: 14px; padding: 16px; display: grid; gap: 14px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.stores { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+label { display: flex; gap: 8px; align-items: center; min-height: 28px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--violet); flex: none; margin: 0; }
+footer { padding: 12px 18px 18px; color: var(--soft); font-size: 12.5px; }
+#out { white-space: pre-wrap; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
