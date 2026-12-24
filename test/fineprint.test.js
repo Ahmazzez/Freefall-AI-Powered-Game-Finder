@@ -53,3 +53,9 @@ test('the list: stores, sections, expired offers and order', () => {
   assert.equal(arrange(all, { ...DEFAULTS, addons: false }, {}, now).addons.length, 0);
   assert.equal(arrange(all, DEFAULTS, { later: { kind: 'trial', temporary: true, needs: [], genre: null } }, now).games.length, 2);
 });
+
+test('the demo runs the same popup page as the extension', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = async (f) => (await readFile(new URL(`../${f}`, import.meta.url), 'utf8')).match(/<body>[\s\S]*<\/body>/)[0];
+  assert.equal(await read('demo/popup.html'), await read('extension/popup.html'));
+});
