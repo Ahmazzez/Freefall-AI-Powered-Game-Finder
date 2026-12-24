@@ -36,8 +36,8 @@ The first version ran an AI model inside Chrome. That meant a download of severa
 person, to read the same hundred short listings. Reading each offer once and sharing the answer
 needs no download, no key and no particular computer.
 
-- **Safe to be wrong.** Answers must use a fixed list of words, checked by the job and again by
-  the extension. A bad answer can mislabel an offer but do nothing worse.
+- **It has to prove every catch.** Small models invent things. So the model copies the exact words
+  that show a catch, and the code drops any quote that isn't in the listing or doesn't fit.
 - **It can add a catch, never remove one** the rules found.
 - **One offer per request**, so one listing can't influence another.
 - **Prices, discounts and dates never come from the AI.**
@@ -45,13 +45,28 @@ needs no download, no key and no particular computer.
 
 ### Accuracy
 
-`ai/labelled-offers.js` has 24 invented offers with the right answers. Both the offers and the
-rules were written for this project, so treat this as a starting point.
+48 invented offers with the right answers are in `ai/labelled-offers.js`. Half were used while
+improving the rules and the AI's instructions. The other half were written before the AI's
+current instructions were first run, and were only used for scoring.
 
-| | Fully right |
-| --- | --- |
-| Rules only | 18 of 24 |
-| Rules and AI | not measured yet |
+| Fully right | Practice (24) | Fair test (24) | Catches invented on the fair test |
+| --- | --- | --- | --- |
+| Rules only | 18 | 11 | 0 |
+| **Rules and AI** (Gemma 4 E4B) | **24** | **15** | **0** |
+
+"Fully right" needs the type, the time limit and every requirement to match. Looking only at what
+you need first, the fair test score went from 15 to 20 of 24.
+
+What it took to get there:
+
+1. Asking small models for the answer directly made results **worse** than the rules alone: 15 of
+   24 or lower on practice, against 18. They read "claim by Friday" as "stops working on Friday".
+2. Asking for proof, and checking it, removed the invented catches.
+3. Three models were compared. Gemma 4 E4B scored best on the fair test without inventing
+   anything. Gemma 4 E2B is twice as fast but invented 2 catches.
+
+This is a small test on made-up listings, and the fair half has been scored twice, so treat it as
+a guide. The **compare models** job reruns it.
 
 ### No keys, no bills
 
