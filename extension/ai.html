@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freefall AI setup</title>
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="ai.js"></script>
+</head>
+<body class="page">
+<main>
+  <h1>Freefall AI</h1>
+  <section>
+    <h2 id="title">Checking this computer</h2>
+    <p id="status" role="status"></p>
+    <progress id="bar" max="1" hidden></progress>
+    <button id="start" type="button" hidden>Download the AI</button>
+    <div id="help" class="help" hidden>
+      <p><b id="help-title">Nothing happening?</b></p>
+      <ol>
+        <li>Check that the drive Chrome is on has at least 22 GB free. Chrome won't download the AI without it.</li>
+        <li>Open Chrome's AI settings and make sure <b>On-device AI</b> is on.</li>
+        <li>Open Chrome's components page, find <b>Optimization Guide On Device Model</b> and click <b>Check for update</b>. This can get a stuck download moving.</li>
+        <li>Restart Chrome, then come back here and press the button again.</li>
+      </ol>
+      <div><button type="button" data-open="chrome://settings/ai">AI settings</button>
+      <button type="button" data-open="chrome://components">Components</button>
+      <button type="button" data-open="chrome://on-device-internals">Download status</button></div>
+    </div>
+  </section>
+  <section>
+    <h2>Accuracy test</h2>
+    <p>Runs 24 labelled test offers through the rules, then through the AI. Nothing leaves this computer.</p>
+    <button id="test" type="button" disabled>Run the test</button>
+    <p id="test-status" role="status"></p>
+    <pre id="out"></pre>
+  </section>
+</main>
+</body>
+</html>
