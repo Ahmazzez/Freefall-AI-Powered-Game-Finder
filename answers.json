@@ -1,0 +1,939 @@
+{
+ "version": 3,
+ "updated": "2026-12-26T20:12:58.098Z",
+ "model": "gemma4:e4b",
+ "offers": 124,
+ "answers": {
+  "5rbgn80476": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "1dz5dx0ou6h": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "10n5ujf0yn1": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "1c6oufk1fzo": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "platformer"
+  },
+  "172n570kz8c": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "1d02ikzy6ho": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "amlwbeqjeg": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "strategy"
+  },
+  "qgb2ixw1o6": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "platformer"
+  },
+  "2ce7v7gu7g9": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "1bw0and1b29": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "role-playing"
+  },
+  "16nr8f8btdt": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "1kp2vu9338f": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "a4fvhhg6ge": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "action"
+  },
+  "1xtqy4wynh3": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "role-playing"
+  },
+  "yq1sd2l8fr": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "81n0v8psv2": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "simulation"
+  },
+  "2bnfq1ey1ap": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "k0yjn2vupk": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "simulation"
+  },
+  "1ikd6oy9wbk": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "simulation"
+  },
+  "t05g2ds7ck": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "action"
+  },
+  "2do27qnz8wj": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "simulation"
+  },
+  "1wclvhl9tm8": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "131nq2qngkr": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "uqjgy28li0": {
+   "kind": "add-on",
+   "temporary": true,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "2atd256yvfq": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "new players only"
+   ],
+   "genre": "strategy"
+  },
+  "ddvnrpeiky": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "sports"
+  },
+  "f4law7tqjy": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "vgrtv4y2k8": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "horror"
+  },
+  "2agzi0nccxn": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1domcvor8ny": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "qr5jkw4v99": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "role-playing"
+  },
+  "zmstakmmiv": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "12w9knrbss0": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": "racing"
+  },
+  "x4hp3m0vkz": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "uzgysaow6c": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "22f4bhkn6k3": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": null
+  },
+  "2alz7l2gi8c": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "role-playing"
+  },
+  "4sx3sv95xg": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1s2sk6xjqj4": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "17k0kvovxy1": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "q9domi161s": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "ehcg7ffb1y": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "t800s9zd77": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "2esg7ux3ra1": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "2dz8hmhcx36": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1fvrhkdf6eq": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "u873cvqqfd": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "1350mvgnpyc": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "24ff0tgrvv8": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "simulation"
+  },
+  "pc4gd4bsi7": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "1jbxe9xuh6y": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "ayb4v2d0kj": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "adventure"
+  },
+  "2e4w8qs70dc": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "1iwhdhz5tjk": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "23w2733saiz": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "1pw6b003dkk": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "29dqysd89pe": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "adventure"
+  },
+  "cqqgk7d08m": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "c66pm5vzqs": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "ocfjq5le7l": {
+   "kind": "add-on",
+   "temporary": true,
+   "needs": [
+    "base game"
+   ],
+   "genre": "sports"
+  },
+  "krn7ff344e": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "new players only"
+   ],
+   "genre": "strategy"
+  },
+  "zylnbzfiwx": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "racing"
+  },
+  "yq8v7dxm2q": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "122jxx09vsg": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "racing"
+  },
+  "g2pumdjxqr": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "abiuym5y10": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "3zdiupvk0a": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "sports"
+  },
+  "l4hi1hi5lw": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "strategy"
+  },
+  "f3l6nvqjza": {
+   "kind": "add-on",
+   "temporary": true,
+   "needs": [
+    "new players only"
+   ],
+   "genre": "strategy"
+  },
+  "142gxk8x06n": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "role-playing"
+  },
+  "zup44eysxt": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "215a50wo69s": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "1lk4zo2dgkm": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "1ij8lhc6ved": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "b68v36ygyo": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "o22zglln1m": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "zebbg954hk": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "strategy"
+  },
+  "a9oi73ts1r": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "simulation"
+  },
+  "1x40okhnxfm": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "28edyoh75ex": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1vriwwulp4f": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "190ztli0uyk": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "23vtkht7yp7": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "19jua68ddkt": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1m67zdcg66k": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "tcsykg0nkm": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "action"
+  },
+  "9pm4076pzq": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "shooter"
+  },
+  "10xjtqckhsm": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "13o67vdtyeh": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "1u4epb3d146": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "1rl0kny7cgu": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "2xpe5kw434": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "izs27z1rf": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1mreagjvke6": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": "racing"
+  },
+  "1y3wdfks771": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game"
+   ],
+   "genre": "simulation"
+  },
+  "2c5zkthsbuc": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "1va9mr3fkcr": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "a4p0wlsgdu": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "action"
+  },
+  "127n245hm3f": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "bmopvwhuen": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "base game",
+    "extra account"
+   ],
+   "genre": null
+  },
+  "o4dibrwvlx": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "extra account"
+   ],
+   "genre": null
+  },
+  "gg0i7qqzn9": {
+   "kind": "add-on",
+   "temporary": true,
+   "needs": [
+    "base game"
+   ],
+   "genre": "sports"
+  },
+  "13ytc75xx6r": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "shooter"
+  },
+  "11fh6cpvdz1": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "io7jl106h2": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "1wlxyrtdv2c": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "4z1aadjxuj": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": null
+  },
+  "131xvkr2n7z": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "ligb9b0uaj": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "horror"
+  },
+  "1wbku9djlt3": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "action"
+  },
+  "211xn2jblyy": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "horror"
+  },
+  "24i5474rhxl": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "gsevamx7yc": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "205mrw96pow": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "a6h23zq7ms": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "29la466o9p0": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "1n692p3szd7": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "25s1srxulr2": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "1015hq7pf9q": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "puzzle"
+  },
+  "176d19eevo9": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "simulation"
+  },
+  "82ktbfleos": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "horror"
+  },
+  "16de2zsnsgu": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "adventure"
+  },
+  "11z8sff1s6t": {
+   "kind": "add-on",
+   "temporary": false,
+   "needs": [
+    "reward points"
+   ],
+   "genre": "action"
+  },
+  "15nclmzy7i4": {
+   "kind": "game",
+   "temporary": false,
+   "needs": [],
+   "genre": "racing"
+  }
+ }
+}
